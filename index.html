@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz interactivo - Diagnóstico integral y toma de decisiones</title>
+<style>
+:root{
+  --azul:#0057B8;
+  --azul-claro:#EAF3FF;
+  --azul-medio:#8CC4FF;
+  --negro:#111111;
+  --gris:#f4f4f4;
+  --borde:#d8d8d8;
+  --ok:#2e7d32;
+  --error:#b00020;
+  --advertencia:#fff4d6;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--gris);font-family:Arial,Helvetica,sans-serif;color:var(--negro)}
+.wrap{max-width:920px;margin:0 auto;background:#fff;border:1px solid #e1e1e1;overflow:hidden}
+.hero{background:var(--negro);padding:28px 30px 24px;border-bottom:14px solid var(--azul);color:#fff}
+.hero .eyebrow{margin:0 0 10px;font-size:13px;letter-spacing:4px;color:var(--azul-medio);font-weight:800;text-transform:uppercase}
+.hero h1{margin:0;font-family:Georgia,'Times New Roman',serif;font-size:44px;line-height:1.04;color:#fff;font-weight:700;letter-spacing:-1px}
+.hero .sub{margin:14px 0 0;font-size:19px;line-height:1.35;color:#fff}
+.intro{padding:24px 30px 8px}
+.intro-grid{display:grid;grid-template-columns:2fr 1fr;gap:20px;align-items:start}
+.intro h2{margin:0 0 8px;font-size:22px;line-height:1.2;font-weight:800}
+.intro p{margin:0;font-size:16px;line-height:1.55;color:#333}
+.instruccion{background:var(--azul);padding:16px;border-radius:12px;color:#fff}
+.instruccion .label{margin:0 0 6px;font-size:12px;letter-spacing:2px;font-weight:800;text-transform:uppercase;color:#fff}
+.instruccion p,.instruccion strong{color:#fff}
+.progress-wrap{padding:12px 30px 0}
+.progress-bg{background:#eee;height:12px;border-radius:20px;overflow:hidden}
+.progress{width:12.5%;height:12px;background:var(--azul);transition:width .25s ease}
+.contador{margin:8px 0 0;font-size:13px;letter-spacing:2px;text-transform:uppercase;font-weight:800;color:#555}
+.quiz-area{padding:18px 30px 30px}
+.card{border:1px solid var(--borde);border-radius:18px;overflow:hidden;background:#fff}
+.card-inner{padding:22px;border-top:12px solid var(--azul)}
+.question-head{display:grid;grid-template-columns:58px 1fr;gap:0}
+.numero{width:46px;height:46px;border:2px solid var(--negro);border-radius:50%;text-align:center;line-height:46px;font-size:18px;font-weight:800}
+.meta{margin:0 0 6px;color:#555;font-size:13px;letter-spacing:2px;text-transform:uppercase;font-weight:800}
+.question-title{margin:0;font-size:25px;line-height:1.2;font-weight:800}
+.icon{float:right;margin-left:8px}
+.options{margin-top:18px}
+.option{display:block;width:100%;text-align:left;margin:8px 0;padding:14px 16px;background:#fff;border:1px solid var(--borde);border-radius:12px;font-size:16px;line-height:1.35;cursor:pointer;transition:background .15s,border-color .15s}
+.option:hover{background:var(--azul-claro);border-color:var(--azul)}
+.option:disabled{cursor:default;opacity:.78}
+.feedback{display:none;margin-top:16px;padding:14px;border-radius:10px;font-size:15px;line-height:1.45}
+.feedback.ok{display:block;background:#eaf8ea;border-left:6px solid var(--ok)}
+.feedback.warn{display:block;background:var(--advertencia);border-left:6px solid #d89b00}
+.feedback.bad{display:block;background:#fdeaea;border-left:6px solid var(--error)}
+.action{display:none;margin-top:14px;background:var(--negro);color:#fff;border:none;padding:12px 20px;border-radius:10px;font-size:15px;font-weight:800;cursor:pointer}
+.action.show{display:inline-block}
+.result{background:var(--negro);border-radius:18px;padding:26px;color:#fff}
+.result .eyebrow{margin:0 0 8px;color:var(--azul-medio);font-size:13px;letter-spacing:3px;text-transform:uppercase;font-weight:800}
+.result h2{margin:0 0 12px;font-family:Georgia,'Times New Roman',serif;font-size:34px;line-height:1.1;color:#fff;font-weight:700}
+.result p{margin:0;font-size:17px;line-height:1.55;color:#f2f2f2}
+.nextbox{margin-top:18px;padding:16px;background:var(--azul);color:#fff;border-radius:14px}
+.nextbox p,.nextbox strong{color:#fff}
+.reset{display:inline-flex;align-items:center;gap:8px;margin-top:18px;background:#fff;color:var(--negro);border:2px solid var(--azul);padding:12px 20px;border-radius:10px;font-size:15px;font-weight:800;cursor:pointer}
+@media(max-width:760px){
+  .intro-grid{grid-template-columns:1fr}
+  .hero h1{font-size:36px}
+  .question-title{font-size:22px}
+  .quiz-area,.intro,.progress-wrap{padding-left:18px;padding-right:18px}
+  .hero{padding-left:18px;padding-right:18px}
+}
+</style>
+</head>
+<body>
+<div id="quizDiagnosticoIntegral" class="wrap">
+  <div class="hero">
+    <p class="eyebrow">Análisis e Interpretación de los EE.FF. / Semana 08</p>
+    <h1>Quiz interactivo:<br>Diagnóstico integral y decisiones</h1>
+    <p class="sub">Convierte evidencia financiera en conclusiones y recomendaciones viables para el portafolio final.</p>
+  </div>
+
+  <div class="intro">
+    <div class="intro-grid">
+      <div>
+        <h2>Responde, recibe retroalimentación y fortalece tu criterio financiero.</h2>
+        <p>Selecciona una alternativa por pregunta. Si te equivocas, recibirás una pista y tendrás una segunda oportunidad antes de continuar.</p>
+      </div>
+      <div class="instruccion">
+        <p class="label">Instrucción</p>
+        <p><strong>Elige</strong> la respuesta que mejor conecte diagnóstico, riesgo y recomendación.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-bg"><div id="barraProgreso" class="progress"></div></div>
+    <p id="contadorQuiz" class="contador">Pregunta 1 de 8</p>
+  </div>
+
+  <div class="quiz-area"><div id="quizContent"></div></div>
+</div>
+
+<script>
+const preguntas = [
+  {
+    meta:"Diagnóstico integral",
+    icon:"map",
+    pregunta:"¿Qué caracteriza a un diagnóstico financiero integral?",
+    opciones:[
+      "Presenta únicamente los ratios del último periodo.",
+      "Integra estados financieros, análisis vertical, horizontal, ratios, riesgos y conclusiones.",
+      "Se concentra solo en la utilidad neta.",
+      "Sustituye los cálculos por opiniones generales."
+    ],
+    correcta:1,
+    ok:"El diagnóstico integral combina distintas fuentes de evidencia para explicar la situación financiera de la empresa de manera completa.",
+    pista:"Busca la opción que reúna cálculos, tendencias, riesgos y conclusiones."
+  },
+  {
+    meta:"Priorización de riesgos",
+    icon:"alert",
+    pregunta:"Una empresa presenta baja liquidez, cuentas por cobrar crecientes y pagos próximos a proveedores. ¿Qué riesgo debería priorizarse?",
+    opciones:[
+      "Riesgo de caja en el corto plazo.",
+      "Riesgo de exceso de patrimonio.",
+      "Riesgo de sobreinversión en activos fijos.",
+      "Riesgo de baja participación de mercado."
+    ],
+    correcta:0,
+    ok:"La combinación de baja liquidez, cobranza lenta y pagos próximos indica una presión inmediata sobre la caja.",
+    pista:"Identifica el problema que puede afectar primero el cumplimiento de obligaciones."
+  },
+  {
+    meta:"Causa financiera",
+    icon:"search",
+    pregunta:"La rentabilidad disminuyó porque los gastos operativos crecieron más rápido que las ventas. ¿Cuál es la causa principal?",
+    opciones:[
+      "Falta de activos corrientes.",
+      "Deterioro de la eficiencia operativa.",
+      "Reducción automática de la deuda.",
+      "Mejora del margen."
+    ],
+    correcta:1,
+    ok:"Si los gastos crecen más que las ventas, la empresa pierde eficiencia operativa y reduce su rentabilidad.",
+    pista:"Relaciona el crecimiento de los gastos con la capacidad de generar utilidad."
+  },
+  {
+    meta:"Recomendación financiera",
+    icon:"check",
+    pregunta:"¿Cuál es la recomendación más concreta ante una cobranza demasiado lenta?",
+    opciones:[
+      "Mejorar la empresa.",
+      "Revisar las finanzas en general.",
+      "Reducir los días de cobro mediante políticas de crédito y seguimiento más estrictas.",
+      "Aumentar todos los gastos operativos."
+    ],
+    correcta:2,
+    ok:"Una recomendación útil define una acción específica, la variable que se busca modificar y el propósito financiero.",
+    pista:"Busca una acción directa sobre la causa identificada."
+  },
+  {
+    meta:"Viabilidad",
+    icon:"balance",
+    pregunta:"¿Qué debe verificarse antes de aprobar una recomendación financiera?",
+    opciones:[
+      "Que sea llamativa y extensa.",
+      "Que sea viable según recursos, tiempo y capacidad operativa.",
+      "Que utilice términos técnicos complejos.",
+      "Que dependa completamente de una herramienta de IA."
+    ],
+    correcta:1,
+    ok:"Una recomendación debe ser viable y no generar efectos negativos sobre otros indicadores o procesos.",
+    pista:"Piensa en la posibilidad real de ejecutar la propuesta."
+  },
+  {
+    meta:"Indicador de seguimiento",
+    icon:"chart",
+    pregunta:"Si la recomendación es mejorar la cobranza, ¿qué indicador serviría mejor para medir el resultado?",
+    opciones:[
+      "Días promedio de cobranza.",
+      "Número de páginas del informe.",
+      "Total de activos fijos.",
+      "Cantidad de recomendaciones redactadas."
+    ],
+    correcta:0,
+    ok:"Los días promedio de cobranza permiten verificar si la empresa reduce el tiempo necesario para convertir ventas en efectivo.",
+    pista:"Elige un indicador directamente relacionado con la acción recomendada."
+  },
+  {
+    meta:"Sustentación",
+    icon:"document",
+    pregunta:"¿Qué secuencia presenta mejor una recomendación durante la sustentación final?",
+    opciones:[
+      "Opinión, ejemplo y cierre.",
+      "Problema, evidencia, causa, acción y resultado esperado.",
+      "Fórmula, definición y bibliografía.",
+      "Conclusión general sin datos."
+    ],
+    correcta:1,
+    ok:"La secuencia problema-evidencia-causa-acción-resultado esperado permite defender la recomendación con lógica técnica.",
+    pista:"Busca la opción que conecte el hallazgo con una solución comprobable."
+  },
+  {
+    meta:"Uso responsable de IA",
+    icon:"spark",
+    pregunta:"¿Cuál es el uso más adecuado de la IA en el portafolio final?",
+    opciones:[
+      "Reemplazar los cálculos y aceptar sus respuestas sin revisión.",
+      "Usarla para explorar alternativas y mejorar la redacción, validando todo con evidencia financiera.",
+      "Ocultar su uso para evitar explicaciones.",
+      "Generar recomendaciones sin relacionarlas con el diagnóstico."
+    ],
+    correcta:1,
+    ok:"La IA puede apoyar el análisis y la redacción, pero sus resultados deben validarse y su uso debe declararse de manera ética.",
+    pista:"La IA debe apoyar el proceso, no sustituir la verificación técnica."
+  }
+];
+
+let actual=0,puntaje=0,intentos=0,respondida=false;
+
+function iconSVG(type){
+  const base='width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="icon"';
+  const icons={
+    map:`<svg ${base}><path d="M9 18l-6 3V6l6-3 6 3 6-3v15l-6 3z"></path><path d="M9 3v15M15 6v15"></path></svg>`,
+    alert:`<svg ${base}><path d="M12 3l9 16H3z"></path><path d="M12 9v4M12 17h.01"></path></svg>`,
+    search:`<svg ${base}><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>`,
+    check:`<svg ${base}><path d="M20 6L9 17l-5-5"></path><path d="M3 20h18"></path></svg>`,
+    balance:`<svg ${base}><path d="M12 3v18M5 6h14"></path><path d="M7 6l-4 7h8zM17 6l-4 7h8z"></path></svg>`,
+    chart:`<svg ${base}><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg>`,
+    document:`<svg ${base}><path d="M6 3h8l4 4v14H6z"></path><path d="M14 3v5h5"></path><path d="M9 13h6M9 17h6"></path></svg>`,
+    spark:`<svg ${base}><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"></path><path d="M19 15l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"></path></svg>`
+  };
+  return icons[type]||icons.map;
+}
+
+function renderPregunta(){
+  respondida=false;
+  intentos=0;
+  const p=preguntas[actual];
+  const num=String(actual+1).padStart(2,"0");
+  document.getElementById("barraProgreso").style.width=((actual+1)/preguntas.length*100)+"%";
+  document.getElementById("contadorQuiz").textContent=`Pregunta ${actual+1} de ${preguntas.length}`;
+  const opciones=p.opciones.map((op,i)=>`<button class="option" type="button" onclick="responder(${i})">${String.fromCharCode(65+i)}. ${op}</button>`).join("");
+  document.getElementById("quizContent").innerHTML=`
+  <div class="card"><div class="card-inner">
+    <div class="question-head">
+      <div><div class="numero">${num}</div></div>
+      <div>${iconSVG(p.icon)}<p class="meta">${p.meta}</p><h3 class="question-title">${p.pregunta}</h3></div>
+    </div>
+    <div class="options">${opciones}</div>
+    <div id="feedback" class="feedback"></div>
+    <button id="btnNext" class="action" type="button" onclick="siguiente()">${actual===preguntas.length-1?"Ver resultado":"Siguiente pregunta"}</button>
+  </div></div>`;
+}
+
+function responder(indice){
+  if(respondida)return;
+  const p=preguntas[actual];
+  const feedback=document.getElementById("feedback");
+  intentos++;
+
+  if(indice===p.correcta){
+    respondida=true;
+    puntaje++;
+    feedback.className="feedback ok";
+    feedback.innerHTML=`<strong>Respuesta correcta:</strong> ${p.ok}`;
+    bloquearOpciones();
+    document.getElementById("btnNext").classList.add("show");
+  }else if(intentos<2){
+    feedback.className="feedback warn";
+    feedback.innerHTML=`<strong>Inténtalo nuevamente:</strong> ${p.pista}`;
+  }else{
+    respondida=true;
+    feedback.className="feedback bad";
+    feedback.innerHTML=`<strong>Retroalimentación:</strong> ${p.ok}`;
+    bloquearOpciones();
+    document.getElementById("btnNext").classList.add("show");
+  }
+}
+
+function bloquearOpciones(){
+  document.querySelectorAll(".option").forEach(btn=>{
+    btn.disabled=true;
+    btn.style.cursor="default";
+    btn.style.opacity=".75";
+  });
+}
+
+function siguiente(){
+  if(actual<preguntas.length-1){
+    actual++;
+    renderPregunta();
+    mantenerVista();
+  }else{
+    renderResultado();
+    mantenerVista();
+  }
+}
+
+function renderResultado(){
+  document.getElementById("barraProgreso").style.width="100%";
+  document.getElementById("contadorQuiz").textContent="Quiz completado";
+
+  let mensaje="";
+  if(puntaje>=7) mensaje="Has demostrado un criterio sólido para formular recomendaciones financieras sustentadas.";
+  else if(puntaje>=5) mensaje="Tienes una base adecuada. Revisa la relación entre riesgo, causa, acción e indicador de seguimiento.";
+  else mensaje="Conviene repasar la ruta del diagnóstico integral antes de cerrar el portafolio final.";
+
+  document.getElementById("quizContent").innerHTML=`
+  <div class="result">
+    <p class="eyebrow">Resultado</p>
+    <h2>¡Quiz completado!</h2>
+    <p>Puntaje obtenido: <strong>${puntaje} de ${preguntas.length}</strong>. ${mensaje}</p>
+    <div class="nextbox"><p style="margin:0;font-size:16px;line-height:1.5;"><strong>Siguiente paso:</strong> revisa tu portafolio final y verifica que cada recomendación responda a un riesgo, se sustente con evidencia, sea viable y cuente con un indicador de seguimiento.</p></div>
+    <button class="reset" type="button" onclick="reiniciarQuiz()">Reiniciar cuestionario</button>
+  </div>`;
+}
+
+function reiniciarQuiz(){
+  actual=0;
+  puntaje=0;
+  intentos=0;
+  respondida=false;
+  renderPregunta();
+  mantenerVista();
+}
+
+function mantenerVista(){
+  const area=document.getElementById("contadorQuiz");
+  if(area)area.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+renderPregunta();
+</script>
+</body>
+</html>
